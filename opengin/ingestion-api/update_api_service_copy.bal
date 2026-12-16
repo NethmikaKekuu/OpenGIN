@@ -128,16 +128,19 @@ service / on ep0 {
     # Create a new entity
     #
     # + return - Entity created 
-    resource function post entities(@http:Payload json jsonPayload) returns Entity|error {
+    resource function post entities(@http:Payload json jsonPayload) returns Entity|http:BadRequest|error {
         // Convert JSON to Entity with custom mapping
         io:println("[CreateEntity] jsonPayload: ", jsonPayload);
         Entity payload = check convertJsonToEntity(jsonPayload);
-        
+
         io:println("[CreateEntity] Protobuf Payload: ", payload);
-        
+
         var result = ep->CreateEntity(payload);
         if result is error {
             log:printError("gRPC CreateEntity failed: ", result);
+            if result is grpc:InvalidArgumentError {
+                return <http:BadRequest>{body: result.message()};
+            }
         }
         return result;
     }

@@ -12,6 +12,8 @@ import (
 	pb "lk/datafoundation/core-api/lk/datafoundation/core-api" // Replace with your actual protobuf package
 	"lk/datafoundation/core-api/pkg/graphschema"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
@@ -214,7 +216,7 @@ func (repo *Neo4jRepository) HandleGraphEntityCreation(ctx context.Context, enti
 	// Validate required fields for Neo4j entity creation
 	if err := validateGraphEntityCreation(entity); err != nil {
 		log.Printf("[neo4j_handler.HandleGraphEntityCreation] Neo4j entity creation failed for entity %s: %v", entity.Id, err)
-		return false, fmt.Errorf("[neo4j_handler.HandleGraphEntityCreation] %w", err)
+		return false, status.Errorf(codes.InvalidArgument, "[neo4j_handler.HandleGraphEntityCreation] %v", err)
 	}
 
 	log.Printf("[neo4j_handler.HandleGraphEntityCreation] Creating new entity in Neo4j: %s", entity.Id)
